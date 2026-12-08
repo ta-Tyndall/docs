@@ -24,6 +24,8 @@
 
   /* 克制点缀：淡赭石、旧青与印章朱 */
   --ochre: #987452;
+  --ochre-strong: #7a583d;
+  --ochre-on-dark: #b08a67;
   --ochre-soft: rgba(152, 116, 82, 0.16);
   --indigo: #526970;
   --indigo-soft: rgba(82, 105, 112, 0.14);
@@ -37,11 +39,17 @@
   /* 统一的版心、间距与动效节奏 */
   --content-max: 1320px;
   --gutter: clamp(1.25rem, 4vw, 4.5rem);
-  --section-space: clamp(5.5rem, 10vw, 10rem);
+  --section-space: clamp(4rem, 7vw, 7rem);
+  --control-min: 2.75rem;
+  --radius-ink: 0;
+  --duration-fast: 0.35s;
+  --duration-base: 0.65s;
   --line: rgba(36, 40, 36, 0.18);
   --line-strong: rgba(36, 40, 36, 0.36);
   --ease-ink: cubic-bezier(0.22, 0.61, 0.36, 1);
   --shadow-ink: 0 30px 80px rgba(23, 26, 23, 0.13);
+  --focus-ring: #8b4b3d;
+  --focus-ring-light: #f8f5ee;
 }
 
 *,
@@ -100,8 +108,14 @@ body::after {
   background: radial-gradient(ellipse at center, transparent 48%, rgba(23, 26, 23, 0.08) 130%);
 }
 
+html.nav-open,
 body.nav-open {
   overflow: hidden;
+}
+
+/* 固定页头和底部导航存在时，锚点滚动需预留避让空间。 */
+[id] {
+  scroll-margin-top: clamp(5.5rem, 8vw, 7rem);
 }
 
 h1,
@@ -149,6 +163,11 @@ canvas {
   max-width: 100%;
 }
 
+/* 宽高属性用于预留比例，实际显示高度由 CSS 控制，避免固定高度撑坏 Flex 容器。 */
+img {
+  height: auto;
+}
+
 button,
 input,
 textarea,
@@ -168,8 +187,25 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--ochre);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 4px;
+  box-shadow: 0 0 0 4px rgba(248, 245, 238, 0.72);
+}
+
+/* 深色宣纸区域改用浅色焦点环，避免焦墨背景吞没轮廓。 */
+.film-section :focus-visible,
+.home-footer :focus-visible,
+.culture-footer :focus-visible,
+.travel-notes :focus-visible,
+.travel-footer :focus-visible,
+.travel-dock :focus-visible,
+.sights-sidebar :focus-visible {
+  outline-color: var(--focus-ring-light);
+  box-shadow: 0 0 0 4px rgba(23, 26, 23, 0.76);
+}
+
+summary:focus-visible {
+  outline-offset: 6px;
 }
 
 [hidden] {
@@ -229,11 +265,20 @@ button {
 }
 
 .section-heading {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(17rem, 0.45fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: clamp(2rem, 7vw, 8rem);
   align-items: end;
-  margin-bottom: clamp(2.8rem, 6vw, 5.5rem);
+  justify-content: space-between;
+  margin-bottom: clamp(2.2rem, 4.5vw, 4rem);
+}
+
+.section-heading > div {
+  flex: 1 1 28rem;
+}
+
+.section-heading > p {
+  flex: 0 1 32rem;
 }
 
 .section-heading h2 {
@@ -259,7 +304,10 @@ button {
 }
 
 .seal {
-  display: inline-grid;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 2.7rem;
   height: 2.7rem;
   border: 1px solid currentColor;
@@ -267,7 +315,6 @@ button {
   font-size: 0.72rem;
   letter-spacing: 0;
   line-height: 1;
-  place-items: center;
   transform: rotate(-2deg);
 }
 
@@ -318,7 +365,10 @@ button {
   display: inline-flex;
   gap: 0.45rem;
   align-items: center;
-  padding: 0.5rem 0.15rem;
+  justify-content: center;
+  min-width: var(--control-min);
+  min-height: var(--control-min);
+  padding: 0.5rem 0.35rem;
   color: var(--ink-700);
   font-family: var(--font-sans);
   font-size: 0.82rem;
@@ -377,10 +427,11 @@ button {
   gap: 0.9rem;
   align-items: center;
   justify-content: center;
-  min-height: 3.15rem;
+  min-height: var(--control-min);
   padding: 0.7rem 1.6rem;
   overflow: hidden;
   border: 1px solid var(--ink-800);
+  border-radius: var(--radius-ink);
   color: var(--ink-950);
   background: transparent;
   font-family: var(--font-sans);
@@ -441,8 +492,11 @@ button {
   position: relative;
   z-index: 110;
   display: none;
-  width: 2.9rem;
-  height: 2.9rem;
+  flex: 0 0 auto;
+  width: 3rem;
+  height: 3rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
   padding: 0;
   background: transparent;
 }
@@ -565,8 +619,14 @@ button {
   }
 
   .section-heading {
-    grid-template-columns: 1fr;
+    flex-direction: column;
     gap: 1.5rem;
+    align-items: flex-start;
+  }
+
+  .section-heading > div,
+  .section-heading > p {
+    flex-basis: auto;
   }
 
   .section-heading p {
